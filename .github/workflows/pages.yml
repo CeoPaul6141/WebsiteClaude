@@ -1,0 +1,71 @@
+name: Build and publish Postal Observatory
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postal-pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out reviewed source
+        uses: actions/checkout@v4
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.26.1
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Validate the data release
+        run: |
+          python -m py_compile scripts/import-upu-country-facts.py
+          python scripts/test-postal-snapshot.py
+          python scripts/test-postal-statistics.py
+      - name: Build for the repository's Pages path
+        env:
+          PORT: "5173"
+        run: |
+          repo="${GITHUB_REPOSITORY#*/}"
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          if [[ "${repo,,}" == "${owner}.github.io" ]]; then
+            export BASE_PATH="/"
+          else
+            export BASE_PATH="/${repo}/"
+          fi
+          pnpm run typecheck
+          pnpm --filter @workspace/postal-observatory run build
+          cp artifacts/postal-observatory/dist/public/index.html artifacts/postal-observatory/dist/public/404.html
+      - name: Upload static site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: artifacts/postal-observatory/dist/public
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish approved main-branch build
+        id: deployment
+        uses: actions/deploy-pages@v4
