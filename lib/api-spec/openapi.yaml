@@ -1,0 +1,163 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+paths:
+  /postal/dataset:
+    get:
+      operationId: getPostalDataset
+      summary: Curated official postal statistics with provenance
+      responses:
+        "200":
+          description: Official published observations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostalDataset"
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+components:
+  schemas:
+    PostalDataset:
+      type: object
+      required: [countries, observations, sources, notes, revenueBreakdown, indicators, missingObservations, release]
+      properties:
+        countries:
+          type: array
+          items: { $ref: "#/components/schemas/PostalCountry" }
+        observations:
+          type: array
+          items: { $ref: "#/components/schemas/PostalObservation" }
+        sources:
+          type: array
+          items: { $ref: "#/components/schemas/PostalSource" }
+        notes: { type: string }
+        revenueBreakdown:
+          type: array
+          items: { $ref: "#/components/schemas/PostalRevenueClass" }
+        indicators:
+          type: array
+          items: { $ref: "#/components/schemas/PostalIndicator" }
+        missingObservations:
+          type: array
+          items: { $ref: "#/components/schemas/PostalMissingObservation" }
+        release:
+          $ref: "#/components/schemas/PostalDataRelease"
+    PostalIndicator:
+      type: object
+      required: [metric, code, name, section, type, unit, group, aggregation]
+      properties:
+        metric: { type: string }
+        code: { type: string }
+        name: { type: string }
+        section: { type: string }
+        type: { type: string }
+        unit: { type: string }
+        group: { type: string }
+        aggregation: { type: string, enum: [sum, median] }
+    PostalMissingObservation:
+      type: object
+      required: [country, year, period, metric, source, info, remark, reference]
+      properties:
+        country: { type: string }
+        year: { type: integer }
+        period: { type: string }
+        metric: { type: string }
+        source: { type: string }
+        info: { type: ["string", "null"] }
+        remark: { type: ["string", "null"] }
+        reference: { type: ["string", "null"] }
+    PostalDataRelease:
+      type: object
+      required: [id, name, importedAt, years, countryCount, observationCount]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        importedAt: { type: string }
+        years:
+          type: array
+          items: { type: integer }
+        countryCount: { type: integer }
+        observationCount: { type: integer }
+    PostalRevenueClass:
+      type: object
+      required: [country, year, period, source, category, share, value, unit, basis, group, scope]
+      properties:
+        country: { type: string }
+        year: { type: integer }
+        period: { type: string }
+        source: { type: string }
+        category:
+          type: string
+          enum: [letters, parcels_logistics, financial, other, philately, express, parcels, press, unaddressed]
+        share: { type: ["number", "null"] }
+        value: { type: ["number", "null"] }
+        unit: { type: string }
+        basis: { type: string, enum: [derived, reported, share_only] }
+        group: { type: string, enum: [main, subset, outside] }
+        scope: { type: string }
+    PostalCountry:
+      type: object
+      required: [code, name, region, lat, lon]
+      properties:
+        code: { type: string }
+        name: { type: string }
+        region: { type: string }
+        lat: { type: ["number", "null"] }
+        lon: { type: ["number", "null"] }
+    PostalObservation:
+      type: object
+      required: [country, period, year, frequency, metric, value, unit, source, scope]
+      properties:
+        country: { type: string }
+        period: { type: string }
+        year: { type: integer }
+        frequency: { type: string, enum: [annual, quarterly] }
+        metric: { type: string }
+        value: { type: number }
+        unit: { type: string }
+        source: { type: string }
+        scope: { type: string }
+        indicatorCode: { type: ["string", "null"] }
+        indicatorLabel: { type: ["string", "null"] }
+        info: { type: ["string", "null"] }
+        remark: { type: ["string", "null"] }
+        reference: { type: ["string", "null"] }
+    PostalSource:
+      type: object
+      required: [id, name, url, frequency, status, coverage, description]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        url: { type: string }
+        frequency: { type: string }
+        status: { type: string }
+        coverage: { type: string }
+        description: { type: string }
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+

@@ -1,0 +1,3 @@
+- [Postal-sector scope](postal-scope.md) — UPU-first analysis, with national/regional complements and global-to-country exploration.
+- [Preview JSX instrumentation](preview-instrumentation.md) — infer JSX generic types; explicit type arguments can break development preview instrumentation.
+- [UPU workbook semantics](upu-workbook-semantics.md) — avoid regional duplicates; preserve missing-value flags, full indicator labels, units and scope remarks.

@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Postal Observatory"
+description = "An interactive global postal-sector intelligence dashboard with UPU-based annual statistics, national and regional source coverage, country drill-downs, comparisons, selectable metrics and transparent provenance."
+version = "1.0.0"
+id = "artifacts/postal-observatory"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22718
+
+[services.development]
+run = "pnpm --filter @workspace/postal-observatory run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/postal-observatory", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/postal-observatory/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22718"
+BASE_PATH = "/"
